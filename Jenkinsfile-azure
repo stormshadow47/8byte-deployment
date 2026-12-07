@@ -76,7 +76,6 @@ pipeline {
                         sh '''
                             cd api
                             export PATH="$PATH:/var/jenkins_home/.local/bin"
-                            pip3 install pytest-junit --break-system-packages
                             pytest --cov=. --cov-report=xml --junitxml=junit.xml
                         '''
                     }
