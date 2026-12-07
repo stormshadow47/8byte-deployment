@@ -8,7 +8,7 @@ from models import Todo
 
 def get_engine():
     connection_string = str(DATABASE_URL).replace(
-        "postgresql", "postgresql+psycopg2", 1
+        "postgresql", "postgresql+psycopg", 1
     )
     return create_engine(connection_string, pool_pre_ping=True)
 

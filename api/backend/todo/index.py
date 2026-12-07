@@ -12,7 +12,7 @@ class Todo(SQLModel, table=True):
     completed: bool = False
 
 connection_string = str(DATABASE_URL).replace(
-"postgresql", "postgresql+psycopg2"
+"postgresql", "postgresql+psycopg"
 )
 
 engine = create_engine(connection_string)
