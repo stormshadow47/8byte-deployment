@@ -128,8 +128,11 @@ pipeline {
                     def envDir = "${env.TERRAFORM_DIR}/${params.ENVIRONMENT}"
                     dir(envDir) {
                         withCredentials([string(credentialsId: 'azure-storage-key', variable: 'ARM_STORAGE_ACCESS_KEY')]) {
-                            sh 'terraform init -upgrade -reconfigure'
-                            def outputs = sh(script: 'terraform output -json', returnStdout: true).trim()
+                            def outputs = sh(script: '''
+                                export ARM_STORAGE_ACCESS_KEY=$ARM_STORAGE_ACCESS_KEY
+                                terraform init -upgrade -reconfigure
+                                terraform output -json
+                            ''', returnStdout: true).trim()
                             def tfOutputs = readJSON text: outputs
 
                             env.ACR_LOGIN_SERVER = tfOutputs.acr_login_server.value
