@@ -131,7 +131,8 @@ pipeline {
                             withEnv(["ARM_STORAGE_ACCESS_KEY=${env.ARM_STORAGE_ACCESS_KEY}"]) {
                                 sh 'terraform init -upgrade -reconfigure'
                                 def outputs = sh(script: 'terraform output -json', returnStdout: true).trim()
-                                def tfOutputs = readJSON text: outputs
+                                def jsonSlurper = new groovy.json.JsonSlurper()
+                                def tfOutputs = jsonSlurper.parseText(outputs)
 
                                 env.ACR_LOGIN_SERVER = tfOutputs.acr_login_server.value
                                 env.ACA_FRONTEND_NAME = tfOutputs.aca_frontend_name.value
