@@ -9,8 +9,11 @@ terraform {
       version = "~> 3.0"
     }
   }
-  backend "local" {
-    path = "terraform.tfstate"
+  backend "azurerm" {
+    resource_group_name  = "todoapp-staging-rg"
+    storage_account_name = "todoapptfstate1796651133"
+    container_name       = "tfstate"
+    key                  = "staging.tfstate"
   }
 }
 
