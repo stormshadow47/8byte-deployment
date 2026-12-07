@@ -76,12 +76,13 @@ pipeline {
                         sh '''
                             cd api
                             export PATH="$PATH:/var/jenkins_home/.local/bin"
-                            pytest --cov=. --cov-report=xml
+                            pip3 install pytest-junit --break-system-packages
+                            pytest --cov=. --cov-report=xml --junitxml=junit.xml
                         '''
                     }
                     post {
                         always {
-                            junit '**/target/surefire-reports/*.xml'
+                            junit '**/junit.xml'
                             cobertura coberturaReportFile: '**/coverage.xml'
                         }
                     }
