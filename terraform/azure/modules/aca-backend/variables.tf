@@ -28,6 +28,11 @@ variable "acr_login_server" {
   type        = string
 }
 
+variable "acr_id" {
+  description = "ACR resource ID"
+  type        = string
+}
+
 variable "image_name" {
   description = "Container image name"
   type        = string

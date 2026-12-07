@@ -108,6 +108,7 @@ module "aca_frontend" {
   location                    = azurerm_resource_group.this.location
   container_app_environment_id = module.aca_environment.id
   acr_login_server             = module.acr.login_server
+  acr_id                       = module.acr.id
   image_name                   = "${var.project}-frontend"
   image_tag                    = var.image_tag
   container_port               = 3000
@@ -116,7 +117,7 @@ module "aca_frontend" {
   min_replicas                 = var.frontend_min_replicas
   max_replicas                 = var.frontend_max_replicas
   ingress_external             = true
-  api_url                      = "https://${module.aca_backend.latest_revision_fqdn}"
+  api_url                      = "http://${var.project}-${var.environment}-backend"
   node_env                     = "production"
   custom_domain_name           = var.custom_domain_name
   certificate_id               = var.certificate_id
@@ -131,6 +132,7 @@ module "aca_backend" {
   location                    = azurerm_resource_group.this.location
   container_app_environment_id = module.aca_environment.id
   acr_login_server             = module.acr.login_server
+  acr_id                       = module.acr.id
   image_name                   = "${var.project}-backend"
   image_tag                    = var.image_tag
   container_port               = 8000

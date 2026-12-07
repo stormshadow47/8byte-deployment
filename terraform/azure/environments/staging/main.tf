@@ -21,6 +21,16 @@ provider "azurerm" {
   features {}
 }
 
+moved {
+  from = azurerm_role_assignment.acr_pull_frontend
+  to   = module.aca_frontend.azurerm_role_assignment.acr_pull
+}
+
+moved {
+  from = azurerm_role_assignment.acr_pull_backend
+  to   = module.aca_backend.azurerm_role_assignment.acr_pull
+}
+
 resource "azurerm_resource_group" "this" {
   name     = "${var.project}-${var.environment}-rg"
   location = var.location
@@ -92,18 +102,6 @@ module "acr" {
   admin_enabled       = true
 }
 
-resource "azurerm_role_assignment" "acr_pull_frontend" {
-  scope                = module.acr.id
-  role_definition_name = "AcrPull"
-  principal_id         = module.aca_frontend.identity_principal_id
-}
-
-resource "azurerm_role_assignment" "acr_pull_backend" {
-  scope                = module.acr.id
-  role_definition_name = "AcrPull"
-  principal_id         = module.aca_backend.identity_principal_id
-}
-
 module "aca_environment" {
   source = "../../modules/aca-environment"
 
@@ -123,6 +121,7 @@ module "aca_frontend" {
   location                    = azurerm_resource_group.this.location
   container_app_environment_id = module.aca_environment.id
   acr_login_server             = module.acr.login_server
+  acr_id                       = module.acr.id
   image_name                   = "${var.project}-frontend"
   image_tag                    = var.image_tag
   container_port               = 3000
@@ -131,7 +130,7 @@ module "aca_frontend" {
   min_replicas                 = var.frontend_min_replicas
   max_replicas                 = var.frontend_max_replicas
   ingress_external             = true
-  api_url                      = "https://${module.aca_backend.latest_revision_fqdn}"
+  api_url                      = "http://${var.project}-${var.environment}-backend"
   node_env                     = "production"
   custom_domain_name           = null
   certificate_id               = null
@@ -146,6 +145,7 @@ module "aca_backend" {
   location                    = azurerm_resource_group.this.location
   container_app_environment_id = module.aca_environment.id
   acr_login_server             = module.acr.login_server
+  acr_id                       = module.acr.id
   image_name                   = "${var.project}-backend"
   image_tag                    = var.image_tag
   container_port               = 8000

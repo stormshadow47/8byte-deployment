@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
+import { proxyBackendRequest } from "@/lib/backend-proxy";
 
-export async function GET() {
-  return NextResponse.json({ status: 'ok' }, { status: 200 });
+export function GET(request: Request) {
+  return proxyBackendRequest(request, "/health");
 }

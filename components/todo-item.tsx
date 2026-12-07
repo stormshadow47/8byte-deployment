@@ -10,9 +10,8 @@ const TodoItem = ({ id, title, completed }: todos) => {
   const router = useRouter();
 
   const handleDelete = async (id: any) => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
     try {
-      await axios.delete(`${apiUrl}/api/todos/${id}`);
+      await axios.delete(`/api/todos/${id}`);
       router.refresh();
       toast.success("Todo deleted successfully.");
     } catch {
@@ -20,9 +19,8 @@ const TodoItem = ({ id, title, completed }: todos) => {
     }
   };
   async function toggleTodo(id: string, completed: boolean) {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || '';
     try {
-      await axios.put(`${apiUrl}/api/todos/${id}`, {
+      await axios.put(`/api/todos/${id}`, {
         id,
         completed,
       });

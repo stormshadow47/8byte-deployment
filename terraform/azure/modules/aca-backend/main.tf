@@ -10,18 +10,26 @@ resource "azurerm_user_assigned_identity" "this" {
   }
 }
 
+resource "azurerm_role_assignment" "acr_pull" {
+  scope                = var.acr_id
+  role_definition_name = "AcrPull"
+  principal_id         = azurerm_user_assigned_identity.this.principal_id
+}
+
 resource "azurerm_container_app" "this" {
   name                         = "${var.project}-${var.environment}-backend"
   resource_group_name          = var.resource_group_name
   container_app_environment_id = var.container_app_environment_id
   revision_mode                = "Single"
 
+  depends_on = [azurerm_role_assignment.acr_pull]
+
   identity {
     type = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.this.id]
   }
 
-  registry_credential {
+  registry {
     server   = var.acr_login_server
     identity = azurerm_user_assigned_identity.this.id
   }

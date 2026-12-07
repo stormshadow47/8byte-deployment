@@ -16,8 +16,7 @@ const Home = () => {
   useEffect(() => {
     const fetchTodos = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-        const apiRequest = await fetch(`${apiUrl}/api/todos`);
+        const apiRequest = await fetch("/api/todos");
         const data: { todos: todos[] } = await apiRequest.json();
         setTodos(data.todos);
       } catch (error) {

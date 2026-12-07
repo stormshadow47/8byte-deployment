@@ -212,7 +212,7 @@ pipeline {
         stage('Deploy to Azure Container Apps') {
             steps {
                 script {
-                    def backendUrl = "https://${env.ACA_BACKEND_FQDN}"
+                    def backendUrl = "http://${env.ACA_BACKEND_NAME}"
                     
                     parallel(
                         "Deploy Frontend": {
@@ -221,7 +221,7 @@ pipeline {
                                     --name ${env.ACA_FRONTEND_NAME} \
                                     --resource-group ${env.RESOURCE_GROUP_NAME} \
                                     --image ${env.ACR_LOGIN_SERVER}/todoapp-frontend:${env.IMAGE_TAG} \
-                                    --set-env-vars NEXT_PUBLIC_API_URL=${backendUrl}
+                                    --set-env-vars BACKEND_URL=${backendUrl}
                             """
                         },
                         "Deploy Backend": {
@@ -240,11 +240,14 @@ pipeline {
         stage('Health Check') {
             steps {
                 script {
-                    def backendUrl = "https://${env.ACA_BACKEND_FQDN}"
+                    def frontendFqdn = sh(
+                        script: "az containerapp show --name ${env.ACA_FRONTEND_NAME} --resource-group ${env.RESOURCE_GROUP_NAME} --query properties.configuration.ingress.fqdn --output tsv",
+                        returnStdout: true
+                    ).trim()
                     
                     retry(5) {
                         sleep(time: 30, unit: 'SECONDS')
-                        sh "curl -f ${backendUrl}/health || exit 1"
+                        sh "curl -f https://${frontendFqdn}/api/health || exit 1"
                     }
                 }
             }

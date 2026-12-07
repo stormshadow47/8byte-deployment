@@ -29,7 +29,7 @@ services:
       target: deps
     container_name: todo-frontend
     environment:
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL}
+      BACKEND_URL: http://backend:8000
       NODE_ENV: ${NODE_ENV}
     ports:
       - "3000:3000"
