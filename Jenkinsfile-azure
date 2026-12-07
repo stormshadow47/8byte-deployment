@@ -98,7 +98,7 @@ pipeline {
                         sh '''
                             wget https://github.com/gitleaks/gitleaks/releases/download/v8.18.0/gitleaks_8.18.0_linux_x64.tar.gz
                             tar -xzf gitleaks_8.18.0_linux_x64.tar.gz
-                            ./gitleaks detect --source . --verbose --report-format json --report-file gitleaks-report.json
+                            ./gitleaks detect --source . --verbose --report-format json --report-path gitleaks-report.json
                         '''
                     } catch (Exception e) {
                         error("Gitleaks scan failed: ${e}")
