@@ -128,18 +128,17 @@ pipeline {
                     def envDir = "${env.TERRAFORM_DIR}/${params.ENVIRONMENT}"
                     dir(envDir) {
                         withCredentials([string(credentialsId: 'azure-storage-key', variable: 'ARM_STORAGE_ACCESS_KEY')]) {
-                            def outputs = sh(script: '''
-                                export ARM_STORAGE_ACCESS_KEY=$ARM_STORAGE_ACCESS_KEY
-                                terraform init -upgrade -reconfigure
-                                terraform output -json
-                            ''', returnStdout: true).trim()
-                            def tfOutputs = readJSON text: outputs
+                            withEnv(["ARM_STORAGE_ACCESS_KEY=${env.ARM_STORAGE_ACCESS_KEY}"]) {
+                                sh 'terraform init -upgrade -reconfigure'
+                                def outputs = sh(script: 'terraform output -json', returnStdout: true).trim()
+                                def tfOutputs = readJSON text: outputs
 
-                            env.ACR_LOGIN_SERVER = tfOutputs.acr_login_server.value
-                            env.ACA_FRONTEND_NAME = tfOutputs.aca_frontend_name.value
-                            env.ACA_BACKEND_NAME = tfOutputs.aca_backend_name.value
-                            env.ACA_BACKEND_FQDN = tfOutputs.aca_backend_fqdn?.value ?: ""
-                            env.RESOURCE_GROUP_NAME = tfOutputs.resource_group_name.value
+                                env.ACR_LOGIN_SERVER = tfOutputs.acr_login_server.value
+                                env.ACA_FRONTEND_NAME = tfOutputs.aca_frontend_name.value
+                                env.ACA_BACKEND_NAME = tfOutputs.aca_backend_name.value
+                                env.ACA_BACKEND_FQDN = tfOutputs.aca_backend_fqdn?.value ?: ""
+                                env.RESOURCE_GROUP_NAME = tfOutputs.resource_group_name.value
+                            }
                         }
                     }
 
