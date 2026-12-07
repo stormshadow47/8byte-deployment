@@ -51,10 +51,9 @@ pipeline {
                         sh '''
                             python3 --version
                             cd api
-                            python3 -m pip install --upgrade pip --break-system-packages
-                            pip3 install -r requirements.txt --break-system-packages
-                            pip3 install pytest pytest-cov --break-system-packages
-                            echo 'export PATH="$PATH:/var/jenkins_home/.local/bin"' >> ~/.bashrc
+                            python3 -m venv .venv
+                            .venv/bin/python -m pip install -r requirements.txt
+                            .venv/bin/python -m pip install pytest pytest-cov
                         '''
                     }
                 }
@@ -75,8 +74,7 @@ pipeline {
                     steps {
                         sh '''
                             cd api
-                            export PATH="$PATH:/var/jenkins_home/.local/bin"
-                            pytest --cov=. --cov-report=xml --junitxml=junit.xml
+                            .venv/bin/pytest --cov=. --cov-report=xml --junitxml=junit.xml
                         '''
                     }
                     post {
