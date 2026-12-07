@@ -54,6 +54,7 @@ pipeline {
                             python3 -m pip install --upgrade pip --break-system-packages
                             pip3 install -r requirements.txt --break-system-packages
                             pip3 install pytest pytest-cov --break-system-packages
+                            echo 'export PATH="$PATH:/var/jenkins_home/.local/bin"' >> ~/.bashrc
                         '''
                     }
                 }
@@ -74,6 +75,7 @@ pipeline {
                     steps {
                         sh '''
                             cd api
+                            export PATH="$PATH:/var/jenkins_home/.local/bin"
                             pytest --cov=. --cov-report=xml
                         '''
                     }
