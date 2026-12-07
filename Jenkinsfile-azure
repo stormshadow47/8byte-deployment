@@ -181,32 +181,17 @@ pipeline {
             when {
                 expression { !params.SKIP_SECURITY_SCAN }
             }
-            parallel {
-                stage('Scan Frontend') {
-                    steps {
-                        sh '''
-                            ./trivy image --severity CRITICAL,HIGH --format table todoapp-frontend:$IMAGE_TAG
-                            ./trivy image --severity CRITICAL,HIGH --format sarif --output trivy-frontend-results.sarif todoapp-frontend:$IMAGE_TAG
-                        '''
-                    }
-                    post {
-                        always {
-                            archiveArtifacts artifacts: 'trivy-frontend-results.sarif', allowEmptyArchive: true
-                        }
-                    }
-                }
-                stage('Scan Backend') {
-                    steps {
-                        sh '''
-                            ./trivy image --severity CRITICAL,HIGH --format table todoapp-backend:$IMAGE_TAG
-                            ./trivy image --severity CRITICAL,HIGH --format sarif --output trivy-backend-results.sarif todoapp-backend:$IMAGE_TAG
-                        '''
-                    }
-                    post {
-                        always {
-                            archiveArtifacts artifacts: 'trivy-backend-results.sarif', allowEmptyArchive: true
-                        }
-                    }
+            steps {
+                sh '''
+                    ./trivy image --severity CRITICAL,HIGH --format table todoapp-frontend:$IMAGE_TAG
+                    ./trivy image --severity CRITICAL,HIGH --format sarif --output trivy-frontend-results.sarif todoapp-frontend:$IMAGE_TAG
+                    ./trivy image --severity CRITICAL,HIGH --format table todoapp-backend:$IMAGE_TAG
+                    ./trivy image --severity CRITICAL,HIGH --format sarif --output trivy-backend-results.sarif todoapp-backend:$IMAGE_TAG
+                '''
+            }
+            post {
+                always {
+                    archiveArtifacts artifacts: 'trivy-frontend-results.sarif,trivy-backend-results.sarif', allowEmptyArchive: true
                 }
             }
         }
