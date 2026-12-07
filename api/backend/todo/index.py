@@ -11,9 +11,11 @@ class Todo(SQLModel, table=True):
     title: str = Field(index=True)
     completed: bool = False
 
-connection_string = str(DATABASE_URL).replace(
-"postgresql", "postgresql+psycopg"
-)
+connection_string = str(DATABASE_URL)
+for scheme in ("postgres://", "postgresql://", "postgresql+psycopg2://"):
+    if connection_string.startswith(scheme):
+        connection_string = "postgresql+psycopg://" + connection_string[len(scheme):]
+        break
 
 engine = create_engine(connection_string)
 

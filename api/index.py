@@ -6,10 +6,14 @@ from typing import Annotated
 from settings import DATABASE_URL, CORS_ORIGINS
 from models import Todo
 
+def psycopg_connection_url(url: str) -> str:
+    for scheme in ("postgres://", "postgresql://", "postgresql+psycopg2://"):
+        if url.startswith(scheme):
+            return "postgresql+psycopg://" + url[len(scheme):]
+    return url
+
 def get_engine():
-    connection_string = str(DATABASE_URL).replace(
-        "postgresql", "postgresql+psycopg", 1
-    )
+    connection_string = psycopg_connection_url(str(DATABASE_URL))
     return create_engine(connection_string, pool_pre_ping=True)
 
 engine = None
