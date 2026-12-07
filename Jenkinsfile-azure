@@ -49,11 +49,11 @@ pipeline {
                 stage('Backend Dependencies') {
                     steps {
                         sh '''
-                            python --version
+                            python3 --version
                             cd api
-                            python -m pip install --upgrade pip
-                            pip install -r requirements.txt
-                            pip install pytest pytest-cov
+                            python3 -m pip install --upgrade pip
+                            pip3 install -r requirements.txt
+                            pip3 install pytest pytest-cov
                         '''
                     }
                 }
@@ -242,12 +242,11 @@ pipeline {
         stage('Health Check') {
             steps {
                 script {
-                    def appName = "todoapp-${params.ENVIRONMENT}-frontend"
-                    def appUrl = "https://${appName}.${env.AZURE_REGION}.azurecontainerapps.io"
+                    def backendUrl = "https://${env.ACA_BACKEND_FQDN}"
                     
                     retry(5) {
                         sleep(time: 30, unit: 'SECONDS')
-                        sh "curl -f ${appUrl}/health || exit 1"
+                        sh "curl -f ${backendUrl}/health || exit 1"
                     }
                 }
             }
@@ -255,53 +254,17 @@ pipeline {
     }
     
     post {
-        success {
-            echo "Pipeline completed successfully!"
-            emailext (
-                subject: "Jenkins Azure Pipeline Success - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                body: """
-                    <p>Deployment to <b>${params.ENVIRONMENT}</b> completed successfully!</p>
-                    <p>
-                        <ul>
-                            <li>Job: ${env.JOB_NAME}</li>
-                            <li>Build: #${env.BUILD_NUMBER}</li>
-                            <li>Branch: ${env.GIT_BRANCH}</li>
-                            <li>Commit: ${env.GIT_COMMIT}</li>
-                            <li>Image Tag: ${env.IMAGE_TAG}</li>
-                        </ul>
-                    </p>
-                """,
-                to: "${env.NOTIFICATION_EMAIL}",
-                mimeType: 'text/html'
-            )
-        }
-        failure {
-            echo "Pipeline failed!"
-            emailext (
-                subject: "Jenkins Azure Pipeline FAILED - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                body: """
-                    <p>Deployment to <b>${params.ENVIRONMENT}</b> FAILED!</p>
-                    <p>
-                        <ul>
-                            <li>Job: ${env.JOB_NAME}</li>
-                            <li>Build: #${env.BUILD_NUMBER}</li>
-                            <li>Branch: ${env.GIT_BRANCH}</li>
-                            <li>Commit: ${env.GIT_COMMIT}</li>
-                        </ul>
-                    </p>
-                    <p>Please check the Jenkins console output for details.</p>
-                """,
-                to: "${env.NOTIFICATION_EMAIL}",
-                mimeType: 'text/html'
-            )
-        }
         always {
-            sh '''
-                docker rmi todoapp-frontend:${env.IMAGE_TAG} || true
-                docker rmi todoapp-backend:${env.IMAGE_TAG} || true
-                rm -f gitleaks_8.18.0_linux_x64.tar.gz gitleaks-report.json
-                rm -f trivy_0.48.0_Linux-64bit.tar.gz trivy-*-results.sarif
-            '''
+            script {
+                try {
+                    sh "docker rmi todoapp-frontend:${IMAGE_TAG} || true"
+                    sh "docker rmi todoapp-backend:${IMAGE_TAG} || true"
+                } catch (Exception e) {
+                    echo "Failed to remove Docker images: ${e.getMessage()}"
+                }
+                sh 'rm -f gitleaks_8.18.0_linux_x64.tar.gz gitleaks-report.json || true'
+                sh 'rm -f trivy_0.48.0_Linux-64bit.tar.gz trivy-*-results.sarif || true'
+            }
         }
     }
 }
