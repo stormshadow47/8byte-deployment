@@ -75,12 +75,12 @@ pipeline {
                     steps {
                         sh '''
                             cd api
-                            .venv/bin/pytest --cov=. --cov-report=xml
+                            .venv/bin/pytest --cov=. --cov-report=xml --junitxml=junit.xml
                         '''
                     }
                     post {
                         always {
-                            junit '**/target/surefire-reports/*.xml'
+                            junit '**/junit.xml'
                             cobertura coberturaReportFile: '**/coverage.xml'
                         }
                     }
