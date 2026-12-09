@@ -177,12 +177,12 @@ pipeline {
             parallel {
                 stage('Scan Frontend') {
                     steps {
-                        sh '''
-                            wget https://github.com/aquasecurity/trivy/releases/download/v0.48.0/trivy_0.48.0_Linux-64bit.tar.gz
-                            tar -xzf trivy_0.48.0_Linux-64bit.tar.gz
-                            ./trivy image --severity CRITICAL,HIGH --format table todoapp-frontend:${env.IMAGE_TAG}
-                            ./trivy image --severity CRITICAL,HIGH --format sarif --output trivy-frontend-results.sarif todoapp-frontend:${env.IMAGE_TAG}
-                        '''
+                        sh """
+                            wget https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz
+                            tar -xzf trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz
+                            ./trivy image --severity CRITICAL,HIGH --format table todoapp-frontend:${IMAGE_TAG}
+                            ./trivy image --severity CRITICAL,HIGH --format sarif --output trivy-frontend-results.sarif todoapp-frontend:${IMAGE_TAG}
+                        """
                     }
                     post {
                         always {
@@ -192,12 +192,12 @@ pipeline {
                 }
                 stage('Scan Backend') {
                     steps {
-                        sh '''
-                            wget https://github.com/aquasecurity/trivy/releases/download/v0.48.0/trivy_0.48.0_Linux-64bit.tar.gz
-                            tar -xzf trivy_0.48.0_Linux-64bit.tar.gz
-                            ./trivy image --severity CRITICAL,HIGH --format table todoapp-backend:${env.IMAGE_TAG}
-                            ./trivy image --severity CRITICAL,HIGH --format sarif --output trivy-backend-results.sarif todoapp-backend:${env.IMAGE_TAG}
-                        '''
+                        sh """
+                            wget https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz
+                            tar -xzf trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz
+                            ./trivy image --severity CRITICAL,HIGH --format table todoapp-backend:${IMAGE_TAG}
+                            ./trivy image --severity CRITICAL,HIGH --format sarif --output trivy-backend-results.sarif todoapp-backend:${IMAGE_TAG}
+                        """
                     }
                     post {
                         always {
