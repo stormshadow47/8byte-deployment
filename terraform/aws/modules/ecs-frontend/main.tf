@@ -11,7 +11,7 @@ resource "aws_ecs_cluster" "this" {
 }
 
 resource "aws_cloudwatch_log_group" "this" {
-  name_prefix = "/ecs/${var.project}-${var.environment}-frontend-"
+  name_prefix       = "/ecs/${var.project}-${var.environment}-frontend-"
   retention_in_days = var.environment == "production" ? 30 : 7
 
   tags = {
@@ -96,7 +96,7 @@ resource "aws_ecs_task_definition" "this" {
       ]
       environment = [
         {
-          name  = "NEXT_PUBLIC_API_URL"
+          name  = "BACKEND_URL"
           value = var.api_url
         },
         {

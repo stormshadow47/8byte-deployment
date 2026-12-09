@@ -41,24 +41,6 @@ module "security_groups" {
   backend_port    = var.backend_port
 }
 
-module "rds" {
-  source = "../../modules/rds"
-
-  project                   = var.project
-  environment               = var.environment
-  vpc_id                    = module.vpc.vpc_id
-  private_subnet_ids        = module.vpc.private_subnet_ids
-  availability_zones        = module.vpc.availability_zones
-  rds_security_group_id     = module.security_groups.rds_security_group_id
-  db_instance_class         = var.db_instance_class
-  db_engine_version         = var.db_engine_version
-  db_name                   = var.db_name
-  db_username               = var.db_username
-  backup_retention_period   = var.backup_retention_period
-  instance_count            = var.instance_count
-  deletion_protection       = var.deletion_protection
-}
-
 module "alb" {
   source = "../../modules/alb"
 

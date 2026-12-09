@@ -27,7 +27,7 @@ resource "aws_lb_target_group" "frontend" {
     unhealthy_threshold = 3
     interval            = 30
     matcher             = "200"
-    path                = "/"
+    path                = "/health"
   }
 
   tags = {

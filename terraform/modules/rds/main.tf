@@ -50,5 +50,6 @@ resource "aws_rds_cluster_instance" "this" {
     Name        = "${var.project}-${var.environment}-rds-instance-${count.index + 1}"
     Environment = var.environment
     Project     = var.project
+    Application = var.project
   }
 }

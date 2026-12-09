@@ -22,3 +22,8 @@ output "master_user_secret_arn" {
   description = "ARN of the RDS-managed Secrets Manager credential"
   value       = aws_rds_cluster.this.master_user_secret[0].secret_arn
 }
+
+output "master_user_secret_arn" {
+  description = "ARN of the RDS-managed Secrets Manager credential"
+  value       = aws_rds_cluster.this.master_user_secret[0].secret_arn
+}

@@ -58,8 +58,9 @@ variable "desired_count" {
 }
 
 variable "database_url" {
-  description = "Database connection URL (from Secrets Manager)"
+  description = "Database connection URL (from Secrets Manager) - optional for external databases"
   type        = string
+  default     = null
   sensitive   = true
 }
 

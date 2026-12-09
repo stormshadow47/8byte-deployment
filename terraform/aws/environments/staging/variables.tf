@@ -33,63 +33,6 @@ variable "availability_zones" {
   type        = list(string)
 }
 
-variable "db_instance_class" {
-  description = "RDS instance class"
-  type        = string
-}
-
-variable "db_engine_version" {
-  description = "PostgreSQL engine version"
-  type        = string
-}
-
-variable "allocated_storage" {
-  description = "Allocated storage in GB"
-  type        = number
-}
-
-variable "max_allocated_storage" {
-  description = "Maximum allocated storage in GB (for autoscaling)"
-  type        = number
-}
-
-variable "db_name" {
-  description = "Database name"
-  type        = string
-}
-
-variable "db_username" {
-  description = "Database master username"
-  type        = string
-  sensitive   = true
-}
-
-variable "db_password" {
-  description = "Database master password"
-  type        = string
-  sensitive   = true
-}
-
-variable "multi_az" {
-  description = "Enable Multi-AZ deployment"
-  type        = bool
-}
-
-variable "backup_retention_period" {
-  description = "Backup retention period in days"
-  type        = number
-}
-
-variable "instance_count" {
-  description = "Number of RDS instances (0 for serverless, 1+ for provisioned)"
-  type        = number
-}
-
-variable "deletion_protection" {
-  description = "Enable deletion protection for RDS"
-  type        = bool
-}
-
 variable "certificate_arn" {
   description = "ACM certificate ARN for HTTPS (optional)"
   type        = string
@@ -155,7 +98,7 @@ variable "api_url" {
 }
 
 variable "database_url" {
-  description = "Database connection URL (from Secrets Manager) - now automatically set from RDS output"
+  description = "ARN of the externally managed Secrets Manager secret containing the PostgreSQL connection URL"
   type        = string
   sensitive   = true
   default     = null
