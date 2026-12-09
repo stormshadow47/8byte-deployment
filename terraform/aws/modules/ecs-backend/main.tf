@@ -50,6 +50,7 @@ resource "aws_iam_role_policy_attachment" "ecs_task_execution_role_policy" {
 }
 
 resource "aws_iam_role_policy" "ecs_task_execution_secrets_policy" {
+  count = var.database_url != null || length(var.secrets) > 0 ? 1 : 0
   name = "${var.project}-${var.environment}-backend-execution-secrets-policy"
   role = aws_iam_role.ecs_task_execution_role.name
 
@@ -94,6 +95,7 @@ resource "aws_iam_role" "ecs_task_role" {
 }
 
 resource "aws_iam_role_policy" "ecs_task_secrets_policy" {
+  count = var.database_url != null || length(var.secrets) > 0 ? 1 : 0
   name = "${var.project}-${var.environment}-backend-secrets-policy"
   role = aws_iam_role.ecs_task_role.name
 
@@ -143,12 +145,12 @@ resource "aws_ecs_task_definition" "this" {
         }
       ]
       secrets = concat(
-        [
+        var.database_url != null ? [
           {
             name      = "DATABASE_URL"
             valueFrom = var.database_url
           }
-        ],
+        ] : [],
         [
           for secret_name, secret_arn in var.secrets : {
             name      = secret_name

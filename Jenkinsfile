@@ -50,11 +50,11 @@ pipeline {
                 stage('Backend Dependencies') {
                     steps {
                         sh '''
-                            python --version
+                            python3 --version
                             cd api
-                            python -m pip install --upgrade pip
-                            pip install -r requirements.txt
-                            pip install pytest pytest-cov
+                            python3 -m venv .venv
+                            .venv/bin/python -m pip install -r requirements.txt
+                            .venv/bin/python -m pip install pytest pytest-cov
                         '''
                     }
                 }
@@ -75,7 +75,7 @@ pipeline {
                     steps {
                         sh '''
                             cd api
-                            pytest --cov=. --cov-report=xml
+                            .venv/bin/pytest --cov=. --cov-report=xml
                         '''
                     }
                     post {
