@@ -5,7 +5,7 @@ pipeline {
         AWS_REGION = 'us-east-1'
         IMAGE_TAG = "${env.GIT_COMMIT.take(7)}"
         TERRAFORM_DIR = 'terraform/aws/environments'
-        TRIVY_VERSION = '0.48.0'
+        TRIVY_VERSION = '0.77.0'
     }
     
     parameters {
@@ -81,7 +81,6 @@ pipeline {
                     post {
                         always {
                             junit '**/junit.xml'
-                            cobertura coberturaReportFile: '**/coverage.xml'
                         }
                     }
                 }
@@ -98,7 +97,7 @@ pipeline {
                         sh '''
                             wget https://github.com/gitleaks/gitleaks/releases/download/v8.18.0/gitleaks_8.18.0_linux_x64.tar.gz
                             tar -xzf gitleaks_8.18.0_linux_x64.tar.gz
-                            ./gitleaks detect --source . --verbose --report-format json --report-file gitleaks-report.json
+                            ./gitleaks detect --source . --verbose --report-format json --report-path gitleaks-report.json
                         '''
                     } catch (Exception e) {
                         error("Gitleaks scan failed: ${e}")
@@ -108,6 +107,14 @@ pipeline {
             post {
                 always {
                     archiveArtifacts artifacts: 'gitleaks-report.json', allowEmptyArchive: true
+                }
+            }
+        }
+        
+        stage('AWS Login') {
+            steps {
+                withAWS(credentials: 'aws-credentials', region: "${env.AWS_REGION}") {
+                    sh 'aws sts get-caller-identity'
                 }
             }
         }
@@ -144,10 +151,22 @@ pipeline {
         
         stage('Build Docker Images') {
             steps {
-                script {
-                    docker.build("todoapp-frontend:${env.IMAGE_TAG}", ".")
-                    docker.build("todoapp-backend:${env.IMAGE_TAG}", "./api")
-                }
+                sh '''
+                    docker build -t todoapp-frontend:$IMAGE_TAG .
+                    docker build -t todoapp-backend:$IMAGE_TAG ./api
+                '''
+            }
+        }
+
+        stage('Install Trivy') {
+            when {
+                expression { !params.SKIP_SECURITY_SCAN }
+            }
+            steps {
+                sh '''
+                    wget -O trivy.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+                    tar -xzf trivy.tar.gz trivy
+                '''
             }
         }
         
@@ -240,7 +259,7 @@ pipeline {
                     
                     retry(5) {
                         sleep(time: 30, unit: 'SECONDS')
-                        sh "curl -f ${albUrl}/health || exit 1"
+                        sh "curl -f ${albUrl}/api/health || exit 1"
                     }
                 }
             }
@@ -248,53 +267,17 @@ pipeline {
     }
     
     post {
-        success {
-            echo "Pipeline completed successfully!"
-            emailext (
-                subject: "Jenkins Pipeline Success - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                body: """
-                    <p>Deployment to <b>${params.ENVIRONMENT}</b> completed successfully!</p>
-                    <p>
-                        <ul>
-                            <li>Job: ${env.JOB_NAME}</li>
-                            <li>Build: #${env.BUILD_NUMBER}</li>
-                            <li>Branch: ${env.GIT_BRANCH}</li>
-                            <li>Commit: ${env.GIT_COMMIT}</li>
-                            <li>Image Tag: ${env.IMAGE_TAG}</li>
-                        </ul>
-                    </p>
-                """,
-                to: "${env.NOTIFICATION_EMAIL}",
-                mimeType: 'text/html'
-            )
-        }
-        failure {
-            echo "Pipeline failed!"
-            emailext (
-                subject: "Jenkins Pipeline FAILED - ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                body: """
-                    <p>Deployment to <b>${params.ENVIRONMENT}</b> FAILED!</p>
-                    <p>
-                        <ul>
-                            <li>Job: ${env.JOB_NAME}</li>
-                            <li>Build: #${env.BUILD_NUMBER}</li>
-                            <li>Branch: ${env.GIT_BRANCH}</li>
-                            <li>Commit: ${env.GIT_COMMIT}</li>
-                        </ul>
-                    </p>
-                    <p>Please check the Jenkins console output for details.</p>
-                """,
-                to: "${env.NOTIFICATION_EMAIL}",
-                mimeType: 'text/html'
-            )
-        }
         always {
-            sh '''
-                docker rmi todoapp-frontend:${env.IMAGE_TAG} || true
-                docker rmi todoapp-backend:${env.IMAGE_TAG} || true
-                rm -f gitleaks_8.18.0_linux_x64.tar.gz gitleaks-report.json
-                rm -f trivy_0.48.0_Linux-64bit.tar.gz trivy-*-results.sarif
-            '''
+            script {
+                try {
+                    sh "docker rmi todoapp-frontend:${IMAGE_TAG} || true"
+                    sh "docker rmi todoapp-backend:${IMAGE_TAG} || true"
+                } catch (Exception e) {
+                    echo "Failed to remove Docker images: ${e.getMessage()}"
+                }
+                sh 'rm -f gitleaks_8.18.0_linux_x64.tar.gz gitleaks-report.json || true'
+                sh 'rm -f trivy.tar.gz trivy trivy-*-results.sarif || true'
+            }
         }
     }
 }
