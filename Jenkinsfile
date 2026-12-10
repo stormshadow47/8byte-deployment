@@ -221,8 +221,12 @@ pipeline {
                             aws ecr get-login-password --region ${env.AWS_REGION} | docker login --username AWS --password-stdin ${ecrUrl}
                             docker tag todoapp-frontend:${env.IMAGE_TAG} ${env.ECR_FRONTEND_URL}:${env.IMAGE_TAG}
                             docker push ${env.ECR_FRONTEND_URL}:${env.IMAGE_TAG}
+                            docker tag todoapp-frontend:${env.IMAGE_TAG} ${env.ECR_FRONTEND_URL}:latest
+                            docker push ${env.ECR_FRONTEND_URL}:latest
                             docker tag todoapp-backend:${env.IMAGE_TAG} ${env.ECR_BACKEND_URL}:${env.IMAGE_TAG}
                             docker push ${env.ECR_BACKEND_URL}:${env.IMAGE_TAG}
+                            docker tag todoapp-backend:${env.IMAGE_TAG} ${env.ECR_BACKEND_URL}:latest
+                            docker push ${env.ECR_BACKEND_URL}:latest
                         """
                     }
                 }
